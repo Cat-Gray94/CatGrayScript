@@ -4102,31 +4102,37 @@ local function IsCharacterPart(part)
 end
 
 -- Aplica o X-Ray somente em partes que não sejam personagens
-local function ApplyXray(part)
-    if not part:IsA("BasePart") then
-        return
-    end
+local function SetXray(enabled)
+    xrayEnabled = enabled
 
-    if IsCharacterPart(part) then
-        return
-    end
+    xrayButton.Text = enabled and "ON" or "OFF"
+    xrayButton.BackgroundColor3 = enabled
+        and Color3.fromRGB(50, 180, 70)
+        or Color3.fromRGB(200, 50, 50)
 
-    if xraySaved[part] == nil then
-        xraySaved[part] = part.LocalTransparencyModifier
-    end
+    if enabled then
+        for _, object in ipairs(workspace:GetDescendants()) do
+            ApplyXray(object)
+        end
+    else
+        for part, transparency in pairs(xraySaved) do
+            if part and part.Parent then
+                part.LocalTransparencyModifier = transparency
+            end
+        end
 
-    part.LocalTransparencyModifier = 0.67
+        table.clear(xraySaved)
+    end
 end
 
+-- Botão ON/OFF
 xrayButton.Activated:Connect(function()
-    print("[DEBUG] Clique detectado")
-    print("[DEBUG] SetXray:", SetXray)
+    SetXray(not xrayEnabled)
+end)
 
-    local success, err = pcall(function()
-        SetXray(not xrayEnabled)
-    end)
-
-    print("[DEBUG] Executou?", success)
-    print("[DEBUG] Erro:", err)
-    print("[DEBUG] Estado:", xrayEnabled)
+-- Aplica também em objetos adicionados enquanto estiver ligado
+workspace.DescendantAdded:Connect(function(object)
+    if xrayEnabled then
+        ApplyXray(object)
+    end
 end)
