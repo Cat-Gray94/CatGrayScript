@@ -3972,3 +3972,162 @@ player.CharacterAdded:Connect(function(newChar)
 	flingEnabled = false
 	updateFlingState()
 end)
+
+
+--// FULLBRIGHT E X-RAY - HD ADMIN
+--// Mesmo LocalScript do HD Admin
+
+local Lighting = game:GetService("Lighting")
+
+--==================================================
+-- FULLBRIGHT
+--==================================================
+
+local fullbrightFrame = Instance.new("Frame")
+fullbrightFrame.Name = "Fullbright"
+fullbrightFrame.Size = UDim2.new(1, -10, 0, 70)
+fullbrightFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+fullbrightFrame.BorderSizePixel = 0
+fullbrightFrame.Parent = scroll
+
+local fullbrightTitle = Instance.new("TextLabel")
+fullbrightTitle.Size = UDim2.new(0, 200, 0, 25)
+fullbrightTitle.Position = UDim2.new(0, 10, 0, 5)
+fullbrightTitle.BackgroundTransparency = 1
+fullbrightTitle.Text = "Fullbright"
+fullbrightTitle.TextColor3 = Color3.new(1, 1, 1)
+fullbrightTitle.Font = Enum.Font.GothamBold
+fullbrightTitle.TextSize = 18
+fullbrightTitle.TextXAlignment = Enum.TextXAlignment.Left
+fullbrightTitle.Parent = fullbrightFrame
+
+local fullbrightButton = Instance.new("TextButton")
+fullbrightButton.Size = UDim2.new(0, 120, 0, 40)
+fullbrightButton.Position = UDim2.new(1, -140, 0, 15)
+fullbrightButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+fullbrightButton.Text = "OFF"
+fullbrightButton.TextColor3 = Color3.new(1, 1, 1)
+fullbrightButton.Font = Enum.Font.GothamBold
+fullbrightButton.TextSize = 16
+fullbrightButton.Parent = fullbrightFrame
+
+local fullbrightEnabled = false
+local originalLighting = {}
+
+local function SetFullbright(enabled)
+	fullbrightEnabled = enabled
+	fullbrightButton.Text = enabled and "ON" or "OFF"
+	fullbrightButton.BackgroundColor3 = enabled
+		and Color3.fromRGB(50, 180, 70)
+		or Color3.fromRGB(200, 50, 50)
+
+	if enabled then
+		originalLighting = {
+			Brightness = Lighting.Brightness,
+			ClockTime = Lighting.ClockTime,
+			FogEnd = Lighting.FogEnd,
+			GlobalShadows = Lighting.GlobalShadows,
+			Ambient = Lighting.Ambient,
+			OutdoorAmbient = Lighting.OutdoorAmbient,
+			ExposureCompensation = Lighting.ExposureCompensation
+		}
+
+		Lighting.Brightness = 3
+		Lighting.ClockTime = 14
+		Lighting.FogEnd = 100000
+		Lighting.GlobalShadows = false
+		Lighting.Ambient = Color3.fromRGB(255, 255, 255)
+		Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
+		Lighting.ExposureCompensation = 1
+
+	else
+		for property, value in pairs(originalLighting) do
+			Lighting[property] = value
+		end
+	end
+end
+
+fullbrightButton.MouseButton1Click:Connect(function()
+	SetFullbright(not fullbrightEnabled)
+end)
+
+--==================================================
+-- X-RAY
+--==================================================
+
+local xrayFrame = Instance.new("Frame")
+xrayFrame.Name = "XRay"
+xrayFrame.Size = UDim2.new(1, -10, 0, 70)
+xrayFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+xrayFrame.BorderSizePixel = 0
+xrayFrame.Parent = scroll
+
+local xrayTitle = Instance.new("TextLabel")
+xrayTitle.Size = UDim2.new(0, 200, 0, 25)
+xrayTitle.Position = UDim2.new(0, 10, 0, 5)
+xrayTitle.BackgroundTransparency = 1
+xrayTitle.Text = "X-Ray (Ver paredes)"
+xrayTitle.TextColor3 = Color3.new(1, 1, 1)
+xrayTitle.Font = Enum.Font.GothamBold
+xrayTitle.TextSize = 18
+xrayTitle.TextXAlignment = Enum.TextXAlignment.Left
+xrayTitle.Parent = xrayFrame
+
+local xrayButton = Instance.new("TextButton")
+xrayButton.Size = UDim2.new(0, 120, 0, 40)
+xrayButton.Position = UDim2.new(1, -140, 0, 15)
+xrayButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+xrayButton.Text = "OFF"
+xrayButton.TextColor3 = Color3.new(1, 1, 1)
+xrayButton.Font = Enum.Font.GothamBold
+xrayButton.TextSize = 16
+xrayButton.Parent = xrayFrame
+
+local xrayEnabled = false
+local xraySaved = {}
+
+local function ApplyXray(part)
+	if not part:IsA("BasePart") then
+		return
+	end
+
+	if xraySaved[part] == nil then
+		xraySaved[part] = part.LocalTransparencyModifier
+	end
+
+	part.LocalTransparencyModifier = 0.75
+end
+
+local function SetXray(enabled)
+	xrayEnabled = enabled
+
+	xrayButton.Text = enabled and "ON" or "OFF"
+	xrayButton.BackgroundColor3 = enabled
+		and Color3.fromRGB(50, 180, 70)
+		or Color3.fromRGB(200, 50, 50)
+
+	if enabled then
+		for _, object in ipairs(workspace:GetDescendants()) do
+			ApplyXray(object)
+		end
+	else
+		for part, transparency in pairs(xraySaved) do
+			if part and part.Parent then
+				part.LocalTransparencyModifier = transparency
+			end
+		end
+
+		table.clear(xraySaved)
+	end
+end
+
+xrayButton.MouseButton1Click:Connect(function()
+	SetXray(not xrayEnabled)
+end)
+
+workspace.DescendantAdded:Connect(function(object)
+	if xrayEnabled then
+		ApplyXray(object)
+	end
+end)
+
