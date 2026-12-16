@@ -4118,19 +4118,15 @@ local function ApplyXray(part)
     part.LocalTransparencyModifier = 0.67
 end
 
--- Botão ON/OFF
-print("[X-RAY DEBUG] xrayButton:", xrayButton)
-print("[X-RAY DEBUG] Activated:", xrayButton and xrayButton.Activated)
-print("[X-RAY DEBUG] SetXray:", SetXray)
+xrayButton.Activated:Connect(function()
+    print("[DEBUG] Clique detectado")
+    print("[DEBUG] SetXray:", SetXray)
 
-if xrayButton and xrayButton:IsA("GuiButton") then
-    xrayButton.Activated:Connect(function()
-        print("[X-RAY DEBUG] Clique detectado!")
-
+    local success, err = pcall(function()
         SetXray(not xrayEnabled)
-
-        print("[X-RAY DEBUG] Estado:", xrayEnabled)
     end)
-else
-    warn("[X-RAY DEBUG] xrayButton não é um botão válido!")
-end
+
+    print("[DEBUG] Executou?", success)
+    print("[DEBUG] Erro:", err)
+    print("[DEBUG] Estado:", xrayEnabled)
+end)
