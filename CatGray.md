@@ -4109,6 +4109,7 @@ local function ApplyXray(part)
 
     part.LocalTransparencyModifier = 0.67
 end
+   end
 
 local function SetXray(enabled)
 	xrayEnabled = enabled
