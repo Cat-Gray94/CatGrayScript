@@ -4095,16 +4095,19 @@ local function IsCharacterPart(part)
 end
 
 local function ApplyXray(part)
-	if not part:IsA("BasePart") then
-		return
-	end
+    if not part:IsA("BasePart") then
+        return
+    end
 
-	if part:IsA("BasePart") and not IsCharacterPart(part) then
+    if IsCharacterPart(part) then
+        return
+    end
+
     if xraySaved[part] == nil then
-		xraySaved[part] = part.LocalTransparencyModifier
-	end
+        xraySaved[part] = part.LocalTransparencyModifier
+    end
 
-	part.LocalTransparencyModifier = 0.67
+    part.LocalTransparencyModifier = 0.67
 end
 
 local function SetXray(enabled)
