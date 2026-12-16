@@ -2742,104 +2742,79 @@ local function GetNearestPlayer()
 	end
 
 	return closestPlayer
-
 end
 
---// PARAR AIMBOT
+-- Stop Aimbot
 
 local function StopAimbot()
+    aimbotEnabled = false
+    nearestMode = false
+    aimbotTarget = nil
 
-	aimbotEnabled = false
-	nearestMode = false
-	aimbotTarget = nil
-
-	RunService:UnbindFromRenderStep("HDAdminAimbotCamera")
-	aimbotConnection = nil
-
+    RunService:UnbindFromRenderStep("HDAdminAimbotCamera")
+    aimbotConnection = nil
 end
 
---// INICIAR AIMBOT
+-- Start Aimbot
 
 local function StartAimbot(targetPlayer, automatic)
+    StopAimbot()
 
-	StopAimbot()
+    aimbotEnabled = true
+    nearestMode = automatic
+    aimbotTarget = targetPlayer
+    aimbotConnection = true
 
-	aimbotEnabled = true
-	nearestMode = automatic
-	aimbotTarget = targetPlayer
+    RunService:BindToRenderStep(
+        "HDAdminAimbotCamera",
+        Enum.RenderPriority.Camera.Value + 1,
+        function()
+            if not aimbotEnabled then
+                return
+            end
 
-	aimbotConnection = true
+            local camera = workspace.CurrentCamera
+            if not camera then
+                return
+            end
 
-	RunService:BindToRenderStep(
-		"HDAdminAimbotCamera",
-		Enum.RenderPriority.Camera.Value + 1,
+            local character = player.Character
+            if not character then
+                return
+            end
 
-		function()
+            local root = character:FindFirstChild("HumanoidRootPart")
+            if not root then
+                return
+            end
 
-			if not aimbotEnabled then
-				return
-			end
+            if nearestMode then
+                aimbotTarget = GetNearestPlayer()
+            end
 
-			local camera = workspace.CurrentCamera
-			if not camera then return end
+            if not aimbotTarget then
+                return
+            end
 
-			-- Seleciona o jogador mais próximo.
-			if nearestMode then
-				aimbotTarget = GetNearestPlayer()
-			end
+            local _, head = GetAliveCharacter(aimbotTarget)
+            if not head then
+                return
+            end
 
-			if not aimbotTarget then
-				return
-			end
+            -- Preserva o deslocamento orbital da câmera normal.
+            local orbitOffset = camera.CFrame.Position - camera.Focus.Position
 
-			local _, head = GetAliveCharacter(aimbotTarget)
+            -- Mantém a câmera acompanhando o personagem.
+            local cameraPosition = root.Position + orbitOffset
 
-			if not head then
-				return
-			end
-
-			-- Usa o foco calculado pela câmera padrão.
-			local focusPosition = camera.Focus.Position
-
-			-- Preserva a distância e a altura originais.
-			local oldOffset = camera.CFrame.Position - focusPosition
-
-			local horizontalDistance = Vector3.new(
-				oldOffset.X,
-				0,
-				oldOffset.Z
-			).Magnitude
-
-			local heightOffset = oldOffset.Y
-
-			-- Direção horizontal entre seu personagem e o alvo.
-			local direction = Vector3.new(
-				head.Position.X - focusPosition.X,
-				0,
-				head.Position.Z - focusPosition.Z
-			)
-
-			if direction.Magnitude < 0.001 then
-				return
-			end
-
-			direction = direction.Unit
-
-			-- Posiciona a câmera atrás do seu personagem.
-			local newCameraPosition =
-				focusPosition
-				- direction * horizontalDistance
-				+ Vector3.new(0, heightOffset, 0)
-
-			-- Olha para o alvo sem alterar o foco original.
-			camera.CFrame = CFrame.lookAt(
-				newCameraPosition,
-				head.Position
-			)
-
-		end
-	)
-
+            -- Mira continuamente no alvo.
+            camera.CFrame = CFrame.lookAt(
+                cameraPosition,
+                head.Position,
+                Vector3.yAxis
+            )
+        end
+    )
 end
 
 -- CRIAR CARTÃO DE JOGADOR
