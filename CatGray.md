@@ -2771,9 +2771,20 @@ local function StartAimbot(targetPlayer, automatic)
 	nearestMode = automatic
 	aimbotTarget = targetPlayer
 
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local camera = workspace.CurrentCamera
+
+	if not root or not camera then
+		StopAimbot()
+		return
+	end
+
+	-- Guarda a distância e posição da câmera em relação ao jogador.
+	local cameraOffset = camera.CFrame.Position - root.Position
+
 	aimbotConnection = true
 
-	-- Executa depois da câmera padrão do Roblox.
 	RunService:BindToRenderStep(
 		"HDAdminAimbotCamera",
 		Enum.RenderPriority.Camera.Value + 1,
@@ -2783,17 +2794,18 @@ local function StartAimbot(targetPlayer, automatic)
 				return
 			end
 
+			local myCharacter = player.Character
+			local myRoot = myCharacter and myCharacter:FindFirstChild("HumanoidRootPart")
+
+			if not myRoot then
+				return
+			end
+
 			if nearestMode then
 				aimbotTarget = GetNearestPlayer()
 			end
 
-			if aimbotTarget then
-				local _, head = GetAliveCharacter(aimbotTarget)
-
-				if not head then
-					aimbotTarget = GetNearestPlayer()
-				end
-			else
+			if not aimbotTarget then
 				aimbotTarget = GetNearestPlayer()
 			end
 
@@ -2804,25 +2816,30 @@ local function StartAimbot(targetPlayer, automatic)
 			local _, head = GetAliveCharacter(aimbotTarget)
 
 			if not head then
+				aimbotTarget = GetNearestPlayer()
 				return
 			end
 
-			local camera = workspace.CurrentCamera
+			local currentCamera = workspace.CurrentCamera
 
-			if camera then
-				-- Preserva a posição atualizada pela câmera padrão.
-				local cameraPosition = camera.CFrame.Position
-
-				camera.CFrame = CFrame.lookAt(
-					cameraPosition,
-					head.Position
-				)
+			if not currentCamera then
+				return
 			end
+
+			-- A posição acompanha o jogador.
+			local cameraPosition = myRoot.Position + cameraOffset
+
+			-- A direção aponta para o alvo.
+			currentCamera.CFrame = CFrame.lookAt(
+				cameraPosition,
+				head.Position
+			)
 
 		end
 	)
 
 end
+
 
 -- CRIAR CARTÃO DE JOGADOR
 
