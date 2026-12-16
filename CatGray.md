@@ -2781,12 +2781,9 @@ local function StartAimbot(targetPlayer, automatic)
 			end
 
 			local camera = workspace.CurrentCamera
+			if not camera then return end
 
-			if not camera then
-				return
-			end
-
-			-- Modo automático: procura o jogador mais próximo.
+			-- Seleciona o jogador mais próximo.
 			if nearestMode then
 				aimbotTarget = GetNearestPlayer()
 			end
@@ -2801,20 +2798,44 @@ local function StartAimbot(targetPlayer, automatic)
 				return
 			end
 
-			-- Pega a posição que a câmera padrão do Roblox calculou.
-			local cameraPosition = camera.CFrame.Position
+			-- Usa o foco calculado pela câmera padrão.
+			local focusPosition = camera.Focus.Position
 
-			-- Altera SOMENTE a direção da câmera.
-			-- A posição, altura e distância permanecem intactas.
-			if (head.Position - cameraPosition).Magnitude > 0.001 then
+			-- Preserva a distância e a altura originais.
+			local oldOffset = camera.CFrame.Position - focusPosition
 
-				camera.CFrame = CFrame.lookAt(
-					cameraPosition,
-					head.Position,
-					Vector3.yAxis
-				)
+			local horizontalDistance = Vector3.new(
+				oldOffset.X,
+				0,
+				oldOffset.Z
+			).Magnitude
 
+			local heightOffset = oldOffset.Y
+
+			-- Direção horizontal entre seu personagem e o alvo.
+			local direction = Vector3.new(
+				head.Position.X - focusPosition.X,
+				0,
+				head.Position.Z - focusPosition.Z
+			)
+
+			if direction.Magnitude < 0.001 then
+				return
 			end
+
+			direction = direction.Unit
+
+			-- Posiciona a câmera atrás do seu personagem.
+			local newCameraPosition =
+				focusPosition
+				- direction * horizontalDistance
+				+ Vector3.new(0, heightOffset, 0)
+
+			-- Olha para o alvo sem alterar o foco original.
+			camera.CFrame = CFrame.lookAt(
+				newCameraPosition,
+				head.Position
+			)
 
 		end
 	)
