@@ -2771,19 +2771,6 @@ local function StartAimbot(targetPlayer, automatic)
 	nearestMode = automatic
 	aimbotTarget = targetPlayer
 
-	local function UpdateCameraSubject()
-		local character = player.Character
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		local camera = workspace.CurrentCamera
-
-		if camera and humanoid then
-			camera.CameraType = Enum.CameraType.Custom
-			camera.CameraSubject = humanoid
-		end
-	end
-
-	UpdateCameraSubject()
-
 	aimbotConnection = true
 
 	RunService:BindToRenderStep(
@@ -2796,30 +2783,9 @@ local function StartAimbot(targetPlayer, automatic)
 			end
 
 			local camera = workspace.CurrentCamera
+			if not camera then return end
 
-			if not camera then
-				return
-			end
-
-			-- Garante que a câmera continue seguindo o personagem.
-			local character = player.Character
-			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-
-			if not humanoid then
-				return
-			end
-
-			if camera.CameraSubject ~= humanoid then
-				camera.CameraType = Enum.CameraType.Custom
-				camera.CameraSubject = humanoid
-			end
-
-			-- Procura o jogador mais próximo no modo automático.
 			if nearestMode then
-				aimbotTarget = GetNearestPlayer()
-			end
-
-			if not aimbotTarget then
 				aimbotTarget = GetNearestPlayer()
 			end
 
@@ -2830,17 +2796,18 @@ local function StartAimbot(targetPlayer, automatic)
 			local _, head = GetAliveCharacter(aimbotTarget)
 
 			if not head then
-				aimbotTarget = GetNearestPlayer()
+				aimbotTarget = nil
 				return
 			end
 
-			-- NÃO altera a posição da câmera!
-			-- Apenas direciona o olhar para o alvo.
-			local cameraPosition = camera.CFrame.Position
+			-- Mantém exatamente a posição da câmera original.
+			local currentPosition = camera.CFrame.Position
 
+			-- Altera somente a direção do olhar.
 			camera.CFrame = CFrame.lookAt(
-				cameraPosition,
-				head.Position
+				currentPosition,
+				head.Position,
+				camera.CFrame.UpVector
 			)
 
 		end
