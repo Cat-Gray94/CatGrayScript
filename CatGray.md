@@ -4120,8 +4120,13 @@ end
 
 
 -- Botão ON/OFF
-xrayButton.MouseButton1Click:Connect(function()
+-- Botão ON/OFF
+xrayButton.Activated:Connect(function()
+    print("[X-RAY] Botão clicado!")
+
     SetXray(not xrayEnabled)
+
+    print("[X-RAY] Estado:", xrayEnabled)
 end)
 
 -- Aplica também em objetos adicionados enquanto estiver ligado
