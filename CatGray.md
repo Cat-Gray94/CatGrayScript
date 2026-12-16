@@ -2745,8 +2745,7 @@ local function GetNearestPlayer()
 
 end
 
-
--- PARAR AIMBOT
+--// PARAR AIMBOT
 
 local function StopAimbot()
 
@@ -2754,14 +2753,12 @@ local function StopAimbot()
 	nearestMode = false
 	aimbotTarget = nil
 
-	if aimbotConnection then
-		RunService:UnbindFromRenderStep("HDAdminAimbotCamera")
-		aimbotConnection = nil
-	end
+	RunService:UnbindFromRenderStep("HDAdminAimbotCamera")
+	aimbotConnection = nil
 
 end
 
--- INICIAR AIMBOT
+--// INICIAR AIMBOT
 
 local function StartAimbot(targetPlayer, automatic)
 
@@ -2776,6 +2773,7 @@ local function StartAimbot(targetPlayer, automatic)
 	RunService:BindToRenderStep(
 		"HDAdminAimbotCamera",
 		Enum.RenderPriority.Camera.Value + 1,
+
 		function()
 
 			if not aimbotEnabled then
@@ -2783,8 +2781,12 @@ local function StartAimbot(targetPlayer, automatic)
 			end
 
 			local camera = workspace.CurrentCamera
-			if not camera then return end
 
+			if not camera then
+				return
+			end
+
+			-- Modo automático: procura o jogador mais próximo.
 			if nearestMode then
 				aimbotTarget = GetNearestPlayer()
 			end
@@ -2796,19 +2798,23 @@ local function StartAimbot(targetPlayer, automatic)
 			local _, head = GetAliveCharacter(aimbotTarget)
 
 			if not head then
-				aimbotTarget = nil
 				return
 			end
 
-			-- Mantém exatamente a posição da câmera original.
-			local currentPosition = camera.CFrame.Position
+			-- Pega a posição que a câmera padrão do Roblox calculou.
+			local cameraPosition = camera.CFrame.Position
 
-			-- Altera somente a direção do olhar.
-			camera.CFrame = CFrame.lookAt(
-				currentPosition,
-				head.Position,
-				camera.CFrame.UpVector
-			)
+			-- Altera SOMENTE a direção da câmera.
+			-- A posição, altura e distância permanecem intactas.
+			if (head.Position - cameraPosition).Magnitude > 0.001 then
+
+				camera.CFrame = CFrame.lookAt(
+					cameraPosition,
+					head.Position,
+					Vector3.yAxis
+				)
+
+			end
 
 		end
 	)
