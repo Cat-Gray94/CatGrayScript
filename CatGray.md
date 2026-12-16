@@ -2745,6 +2745,7 @@ local function GetNearestPlayer()
 
 end
 
+
 -- PARAR AIMBOT
 
 local function StopAimbot()
@@ -2754,7 +2755,7 @@ local function StopAimbot()
 	aimbotTarget = nil
 
 	if aimbotConnection then
-		aimbotConnection:Disconnect()
+		RunService:UnbindFromRenderStep("HDAdminAimbotCamera")
 		aimbotConnection = nil
 	end
 
@@ -2762,7 +2763,7 @@ end
 
 -- INICIAR AIMBOT
 
-local function StartAimbot(targetPlayer,automatic)
+local function StartAimbot(targetPlayer, automatic)
 
 	StopAimbot()
 
@@ -2770,54 +2771,56 @@ local function StartAimbot(targetPlayer,automatic)
 	nearestMode = automatic
 	aimbotTarget = targetPlayer
 
-	aimbotConnection = RunService.RenderStepped:Connect(function()
+	aimbotConnection = true
 
-		if not aimbotEnabled then
-			return
-		end
+	-- Executa depois da câmera padrão do Roblox.
+	RunService:BindToRenderStep(
+		"HDAdminAimbotCamera",
+		Enum.RenderPriority.Camera.Value + 1,
+		function()
 
-		-- Modo automático procura sempre o jogador mais próximo.
-		if nearestMode then
-			aimbotTarget = GetNearestPlayer()
-		end
+			if not aimbotEnabled then
+				return
+			end
 
-		-- Se o alvo morreu ou saiu, procura outro.
-		if aimbotTarget then
-
-			local _,head = GetAliveCharacter(aimbotTarget)
-
-			if not head then
+			if nearestMode then
 				aimbotTarget = GetNearestPlayer()
 			end
 
-		else
-			aimbotTarget = GetNearestPlayer()
+			if aimbotTarget then
+				local _, head = GetAliveCharacter(aimbotTarget)
+
+				if not head then
+					aimbotTarget = GetNearestPlayer()
+				end
+			else
+				aimbotTarget = GetNearestPlayer()
+			end
+
+			if not aimbotTarget then
+				return
+			end
+
+			local _, head = GetAliveCharacter(aimbotTarget)
+
+			if not head then
+				return
+			end
+
+			local camera = workspace.CurrentCamera
+
+			if camera then
+				-- Preserva a posição atualizada pela câmera padrão.
+				local cameraPosition = camera.CFrame.Position
+
+				camera.CFrame = CFrame.lookAt(
+					cameraPosition,
+					head.Position
+				)
+			end
+
 		end
-
-		if not aimbotTarget then
-			return
-		end
-
-		local _,head = GetAliveCharacter(aimbotTarget)
-
-		if not head then
-			return
-		end
-
-		local camera = workspace.CurrentCamera
-
-		if camera then
-
-			local cameraPosition = camera.CFrame.Position
-
-			camera.CFrame = CFrame.lookAt(
-				cameraPosition,
-				head.Position
-			)
-
-		end
-
-	end)
+	)
 
 end
 
