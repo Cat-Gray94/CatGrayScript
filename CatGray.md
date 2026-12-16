@@ -4118,29 +4118,6 @@ local function ApplyXray(part)
     part.LocalTransparencyModifier = 0.67
 end
 
--- Liga e desliga o X-Ray
-local function SetXray(enabled)
-    xrayEnabled = enabled
-
-    xrayButton.Text = enabled and "ON" or "OFF"
-    xrayButton.BackgroundColor3 = enabled
-        and Color3.fromRGB(50, 180, 70)
-        or Color3.fromRGB(200, 50, 50)
-
-    if enabled then
-        for _, object in ipairs(workspace:GetDescendants()) do
-            ApplyXray(object)
-        end
-    else
-        for part, transparency in pairs(xraySaved) do
-            if part and part.Parent then
-                part.LocalTransparencyModifier = transparency
-            end
-        end
-
-        table.clear(xraySaved)
-    end
-end
 
 -- Botão ON/OFF
 xrayButton.MouseButton1Click:Connect(function()
