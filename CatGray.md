@@ -4084,16 +4084,27 @@ xrayButton.Parent = xrayFrame
 local xrayEnabled = false
 local xraySaved = {}
 
+local function IsCharacterPart(part)
+    local model = part:FindFirstAncestorOfClass("Model")
+
+    if not model then
+        return false
+    end
+
+    return model:FindFirstChildOfClass("Humanoid") ~= nil
+end
+
 local function ApplyXray(part)
 	if not part:IsA("BasePart") then
 		return
 	end
 
-	if xraySaved[part] == nil then
+	if part:IsA("BasePart") and not IsCharacterPart(part) then
+    if xraySaved[part] == nil then
 		xraySaved[part] = part.LocalTransparencyModifier
 	end
 
-	part.LocalTransparencyModifier = 0.75
+	part.LocalTransparencyModifier = 0.67
 end
 
 local function SetXray(enabled)
