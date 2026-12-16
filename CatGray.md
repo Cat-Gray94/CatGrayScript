@@ -2771,17 +2771,18 @@ local function StartAimbot(targetPlayer, automatic)
 	nearestMode = automatic
 	aimbotTarget = targetPlayer
 
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local camera = workspace.CurrentCamera
+	local function UpdateCameraSubject()
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local camera = workspace.CurrentCamera
 
-	if not root or not camera then
-		StopAimbot()
-		return
+		if camera and humanoid then
+			camera.CameraType = Enum.CameraType.Custom
+			camera.CameraSubject = humanoid
+		end
 	end
 
-	-- Guarda a distância e posição da câmera em relação ao jogador.
-	local cameraOffset = camera.CFrame.Position - root.Position
+	UpdateCameraSubject()
 
 	aimbotConnection = true
 
@@ -2794,13 +2795,26 @@ local function StartAimbot(targetPlayer, automatic)
 				return
 			end
 
-			local myCharacter = player.Character
-			local myRoot = myCharacter and myCharacter:FindFirstChild("HumanoidRootPart")
+			local camera = workspace.CurrentCamera
 
-			if not myRoot then
+			if not camera then
 				return
 			end
 
+			-- Garante que a câmera continue seguindo o personagem.
+			local character = player.Character
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+
+			if not humanoid then
+				return
+			end
+
+			if camera.CameraSubject ~= humanoid then
+				camera.CameraType = Enum.CameraType.Custom
+				camera.CameraSubject = humanoid
+			end
+
+			-- Procura o jogador mais próximo no modo automático.
 			if nearestMode then
 				aimbotTarget = GetNearestPlayer()
 			end
@@ -2820,17 +2834,11 @@ local function StartAimbot(targetPlayer, automatic)
 				return
 			end
 
-			local currentCamera = workspace.CurrentCamera
+			-- NÃO altera a posição da câmera!
+			-- Apenas direciona o olhar para o alvo.
+			local cameraPosition = camera.CFrame.Position
 
-			if not currentCamera then
-				return
-			end
-
-			-- A posição acompanha o jogador.
-			local cameraPosition = myRoot.Position + cameraOffset
-
-			-- A direção aponta para o alvo.
-			currentCamera.CFrame = CFrame.lookAt(
+			camera.CFrame = CFrame.lookAt(
 				cameraPosition,
 				head.Position
 			)
@@ -2839,7 +2847,6 @@ local function StartAimbot(targetPlayer, automatic)
 	)
 
 end
-
 
 -- CRIAR CARTÃO DE JOGADOR
 
