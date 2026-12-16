@@ -2011,6 +2011,8 @@ local function CreateItemESP()
 				txt.Font = Enum.Font.GothamBold
 				txt.TextScaled = true
 				txt.TextColor3 = Color3.new(1,1,1)
+				txt.TextStrokeColor3 = Color3.fromRGB(0,0,0)
+                txt.TextStrokeTransparency = 0
 
 				task.spawn(function()
 
