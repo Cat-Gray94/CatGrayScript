@@ -4157,3 +4157,5 @@ workspace.DescendantAdded:Connect(function(object)
         ApplyXray(object)
     end
 end)
+
+print("HD painel executed! Meow :3")
