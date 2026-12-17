@@ -4008,6 +4008,7 @@ fullbrightButton.TextColor3 = Color3.new(1, 1, 1)
 fullbrightButton.Font = Enum.Font.GothamBold
 fullbrightButton.TextSize = 16
 fullbrightButton.Parent = fullbrightFrame
+Instance.new("UICorner",fullbrightButton)
 
 local fullbrightEnabled = false
 local originalLighting = {}
@@ -4016,8 +4017,8 @@ local function SetFullbright(enabled)
 	fullbrightEnabled = enabled
 	fullbrightButton.Text = enabled and "ON" or "OFF"
 	fullbrightButton.BackgroundColor3 = enabled
-		and Color3.fromRGB(50, 180, 70)
-		or Color3.fromRGB(200, 50, 50)
+		and Color3.fromRGB(0, 255, 0)
+		or Color3.fromRGB(255, 0, 0)
 
 	if enabled then
 		originalLighting = {
@@ -4080,6 +4081,7 @@ xrayButton.TextColor3 = Color3.new(1, 1, 1)
 xrayButton.Font = Enum.Font.GothamBold
 xrayButton.TextSize = 16
 xrayButton.Parent = xrayFrame
+Instance.new("UICorner",xrayButton)
 
 local xrayEnabled = false
 local xraySaved = {}
@@ -4127,9 +4129,9 @@ else
 end
 
     if enabled then
-    xrayButton.BackgroundColor3 = Color3.fromRGB(50, 180, 70)
+    xrayButton.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
 else
-    xrayButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+    xrayButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
 end
     if enabled then
         for _, object in ipairs(workspace:GetDescendants()) do
