@@ -4120,12 +4120,17 @@ end
 local function SetXray(enabled)
     xrayEnabled = enabled
 
-    xrayButton.Text = enabled and "ON" or "OFF"
+    if enabled then
+    xrayButton.Text = "ON"
+else
+    xrayButton.Text = "OFF"
+end
 
-    xrayButton.BackgroundColor3 = enabled
-        and Color3.fromRGB(50, 180, 70)
-        or Color3.fromRGB(200, 50, 50)
-
+    if enabled then
+    xrayButton.BackgroundColor3 = Color3.fromRGB(50, 180, 70)
+else
+    xrayButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+end
     if enabled then
         for _, object in ipairs(workspace:GetDescendants()) do
             ApplyXray(object)
