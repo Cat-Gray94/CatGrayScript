@@ -4074,7 +4074,7 @@ xrayTitle.Parent = xrayFrame
 local xrayButton = Instance.new("TextButton")
 xrayButton.Size = UDim2.new(0, 120, 0, 40)
 xrayButton.Position = UDim2.new(1, -140, 0, 15)
-xrayButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+xrayButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
 xrayButton.Text = "OFF"
 xrayButton.TextColor3 = Color3.new(1, 1, 1)
 xrayButton.Font = Enum.Font.GothamBold
@@ -4084,15 +4084,13 @@ xrayButton.Parent = xrayFrame
 local xrayEnabled = false
 local xraySaved = {}
 
--- Detecta partes pertencentes a personagens e NPCs
+-- Detecta personagens e NPCs
 local function IsCharacterPart(part)
     local current = part.Parent
 
     while current and current ~= workspace do
-        if current:IsA("Model") then
-            if current:FindFirstChildOfClass("Humanoid") then
-                return true
-            end
+        if current:IsA("Model") and current:FindFirstChildOfClass("Humanoid") then
+            return true
         end
 
         current = current.Parent
@@ -4101,7 +4099,7 @@ local function IsCharacterPart(part)
     return false
 end
 
--- Aplica transparência nas partes do mapa
+-- Aplica transparência somente no mapa
 local function ApplyXray(part)
     if not part:IsA("BasePart") then
         return
@@ -4118,12 +4116,37 @@ local function ApplyXray(part)
     part.LocalTransparencyModifier = 0.67
 end
 
+-- Liga e desliga o X-Ray
+local function SetXray(enabled)
+    xrayEnabled = enabled
+
+    xrayButton.Text = enabled and "ON" or "OFF"
+
+    xrayButton.BackgroundColor3 = enabled
+        and Color3.fromRGB(50, 180, 70)
+        or Color3.fromRGB(200, 50, 50)
+
+    if enabled then
+        for _, object in ipairs(workspace:GetDescendants()) do
+            ApplyXray(object)
+        end
+    else
+        for part, transparency in pairs(xraySaved) do
+            if part and part.Parent then
+                part.LocalTransparencyModifier = transparency
+            end
+        end
+
+        table.clear(xraySaved)
+    end
+end
+
 -- Botão ON/OFF
 xrayButton.Activated:Connect(function()
     SetXray(not xrayEnabled)
 end)
 
--- Aplica também em objetos adicionados enquanto estiver ligado
+-- Aplica em novos objetos
 workspace.DescendantAdded:Connect(function(object)
     if xrayEnabled then
         ApplyXray(object)
